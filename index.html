@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تلفزيون مصر | بث مباشر للقنوات المصرية</title>
+<meta name="description" content="شاهد قنوات مصر بث مباشر: CBC، DMC، MBC مصر، إكسترا نيوز، القاهرة الإخبارية وأكثر — تلفزيون كامل في المتصفح.">
+<style>
+  :root{
+    --bg:#07090f; --panel:#11151f; --panel2:#171c29; --line:#242b3d;
+    --text:#f2f4f8; --muted:#9aa3b5; --red:#e8232a; --red2:#ff4d4d;
+    --gold:#e8b13a; --green:#2ecc71; --glow:#e8232a;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--text);
+    font-family:"Segoe UI", Tahoma, Arial, sans-serif;
+    background:
+      radial-gradient(900px 500px at 50% -80px, #2a1218 0%, transparent 60%),
+      radial-gradient(700px 400px at 85% 10%, rgba(232,130,58,.08), transparent 60%),
+      linear-gradient(180deg,#0d1017 0%, #07090f 55%, #05060a 100%);
+    min-height:100vh;
+  }
+  a{color:inherit}
+  button{font-family:inherit; cursor:pointer}
+  ::selection{background:var(--red); color:#fff}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:10px 18px; flex-wrap:wrap;
+    background:rgba(9,11,17,.86); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex; align-items:center; gap:12px}
+  .brand-icon{
+    width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:24px;
+    background:linear-gradient(145deg,#e8232a,#8f0f16);
+    box-shadow:0 8px 22px rgba(232,35,42,.35), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .brand h1{margin:0;font-size:21px;line-height:1.1}
+  .brand h1 small{display:block;font-size:11px;color:var(--muted);letter-spacing:2px;font-weight:600}
+  .live-badge{
+    display:inline-flex;align-items:center;gap:7px;background:#2a0e11;border:1px solid #5b1a20;
+    color:#ff8f94;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;
+  }
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--red2);animation:pulse 1.3s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,77,77,.55)}70%{box-shadow:0 0 0 8px rgba(255,77,77,0)}100%{box-shadow:0 0 0 0 rgba(255,77,77,0)}}
+  .clockbox{text-align:left;line-height:1.25}
+  .clockbox .time{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+  .clockbox .date{font-size:12px;color:var(--muted)}
+
+  main{max-width:1440px;margin:0 auto;padding:18px 16px 40px}
+
+  /* ---------- Stage: TV + Remote ---------- */
+  .stage{
+    display:grid; grid-template-columns:minmax(0,1fr) 250px; gap:22px; align-items:start;
+  }
+  .tv-col{min-width:0}
+  .tv-outer{position:relative; padding:6px 6px 0}
+  .ambient{
+    position:absolute; inset:-24px -10px 20px; z-index:0; border-radius:40px;
+    background:radial-gradient(60% 80% at 50% 45%, var(--glow) 0%, transparent 70%);
+    opacity:.22; filter:blur(28px); transition:background .8s; pointer-events:none;
+  }
+  .tv-frame{
+    position:relative; z-index:1;
+    background:linear-gradient(180deg,#22262f,#0c0e12 60%,#15181f);
+    border:1px solid #333947; border-radius:20px; padding:14px;
+    box-shadow:0 30px 70px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .tv-frame:fullscreen{background:#000;border-radius:0;padding:0;display:flex}
+  .tv-frame:fullscreen .tv-screen{flex:1;border-radius:0;aspect-ratio:auto}
+  .tv-screen{
+    position:relative; background:#000; border-radius:10px; overflow:hidden;
+    aspect-ratio:16/9; box-shadow:inset 0 0 0 1px #000;
+  }
+  .tv-screen video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+  .tv-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+  .tv-screen.hidden-video video{display:none}
+
+  .stand{
+    width:280px;max-width:60%;height:26px;margin:0 auto;
+    background:linear-gradient(180deg,#1b1f28,#0a0b0e);
+    clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);
+    border-bottom:4px solid #000;
+    position:relative;z-index:1;
+  }
+  .brand-row{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 2px;color:#8b93a5;font-size:12px;letter-spacing:3px}
+  .stand-led{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+  .stand-led.off{background:#e8232a;box-shadow:0 0 10px #e8232a}
+
+  /* overlays on screen */
+  .overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;z-index:6}
+  .hidden{display:none !important}
+  #spinner{background:rgba(0,0,0,.35)}
+  .spin{
+    width:64px;height:64px;border-radius:50%;margin:0 auto 12px;
+    border:5px solid rgba(255,255,255,.18);border-top-color:var(--red2);
+    animation:sp 0.9s linear infinite;
+  }
+  @keyframes sp{to{transform:rotate(360deg)}}
+  #offOverlay{background:radial-gradient(ellipse at center,#0b0d12,#000 75%);color:#5f687a}
+  #offOverlay .big{font-size:52px;margin-bottom:8px}
+  #errorOverlay{background:rgba(4,5,8,.82);backdrop-filter:blur(2px)}
+  .err-box{max-width:460px}
+  .err-box h3{margin:8px 0 6px;font-size:21px}
+  .err-box p{color:var(--muted);margin:0 0 16px;line-height:1.7;font-size:14px}
+  .btn{
+    border:1px solid var(--line);background:#1c2231;color:var(--text);
+    padding:10px 18px;border-radius:11px;font-size:14px;font-weight:700;
+    display:inline-flex;align-items:center;gap:8px;transition:.15s;
+  }
+  .btn:hover{background:#262f45;transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(180deg,#f0333b,#c40f18);border-color:#7d0a10}
+  .btn.primary:hover{background:linear-gradient(180deg,#ff454d,#d8131e)}
+
+  .live-bug{
+    position:absolute;top:12px;inset-inline-start:12px;z-index:5;
+    display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);
+    border:1px solid rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;
+    font-size:13px;font-weight:700;backdrop-filter:blur(4px);
+  }
+  .live-bug .live-dot{background:#ff2e35}
+
+  .corner-logo{position:absolute;top:12px;inset-inline-end:12px;z-index:5;height:38px;max-width:120px;object-fit:contain;background:rgba(255,255,255,.92);border-radius:8px;padding:4px 8px}
+
+  .channel-banner{
+    position:absolute;inset-inline:0;bottom:0;z-index:5;
+    background:linear-gradient(0deg, rgba(0,0,0,.88), rgba(0,0,0,.45) 70%, transparent);
+    padding:34px 20px 16px;display:flex;align-items:flex-end;gap:14px;
+    transition:opacity .5s, transform .5s;
+  }
+  .channel-banner.gone{opacity:0;transform:translateY(12px);pointer-events:none}
+  .ch-num{font-size:34px;font-weight:900;color:var(--gold);line-height:1;font-variant-numeric:tabular-nums}
+  .ch-meta{text-align:start}
+  .ch-meta .n{font-size:21px;font-weight:800}
+  .ch-meta .s{color:#c6cddc;font-size:13px;margin-top:2px}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;
+    padding:3px 9px;border-radius:999px;background:#232a3d;border:1px solid #333d55;color:#cfd7e6;
+    white-space:nowrap;
+  }
+  .pill.red{background:#3a0d11;border-color:#6d1a21;color:#ff9aa0}
+  .pill.gold{background:#33270a;border-color:#6b5312;color:#ffd97a}
+  .pill.green{background:#0b2e1c;border-color:#175c37;color:#8df0b6}
+
+  .num-entry{
+    position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:7;
+    background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.25);border-radius:14px;
+    padding:10px 26px;font-size:34px;font-weight:900;letter-spacing:6px;color:#fff;
+  }
+  .sound-prompt{
+    position:absolute;bottom:76px;left:50%;transform:translateX(-50%);z-index:7;
+    background:linear-gradient(180deg,#f0333b,#c40f18);color:#fff;border:0;
+    padding:12px 20px;border-radius:999px;font-size:15px;font-weight:800;
+    box-shadow:0 10px 26px rgba(0,0,0,.45);animation:bob 1.6s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-5px)}}
+
+  .ch-side-btn{
+    position:absolute;top:50%;transform:translateY(-50%);z-index:6;
+    width:46px;height:76px;border-radius:14px;border:1px solid rgba(255,255,255,.18);
+    background:rgba(0,0,0,.42);color:#fff;font-size:20px;backdrop-filter:blur(3px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    opacity:.0;transition:.2s;
+  }
+  .tv-screen:hover .ch-side-btn{opacity:1}
+  .ch-side-btn small{font-size:9px;font-weight:700;letter-spacing:1px}
+  .ch-side-btn:active{transform:translateY(-50%) scale(.94)}
+  #chUpBtn{inset-inline-end:10px} #chDownBtn{inset-inline-start:10px}
+  @media (hover:none){ .ch-side-btn{opacity:.85;width:40px;height:62px} }
+
+  /* now playing bar + controls */
+  .nowbar{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:13px 16px;margin-top:14px;
+  }
+  .now-logo{width:74px;height:46px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:0 0 auto;padding:4px}
+  .now-logo img{max-width:100%;max-height:100%;object-fit:contain}
+  .now-info{flex:1;min-width:180px}
+  .now-info .n{font-size:18px;font-weight:800}
+  .now-info .s{color:var(--muted);font-size:13px;margin-top:2px}
+  .fav-btn{
+    border:1px solid var(--line);background:#1a2030;color:var(--text);border-radius:11px;
+    padding:9px 14px;font-weight:700;font-size:14px;
+  }
+  .fav-btn.on{color:#ffd97a;border-color:#6b5312;background:#2c230c}
+
+  .control-bar{
+    display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:11px 14px;margin-top:10px;
+  }
+  .cbtn{
+    width:46px;height:46px;border-radius:12px;border:1px solid var(--line);
+    background:#1c2231;color:#fff;font-size:17px;display:grid;place-items:center;transition:.15s;
+  }
+  .cbtn:hover{background:#2a3450}
+  .cbtn:active{transform:scale(.94)}
+  .cbtn.play{width:58px;background:linear-gradient(180deg,#f0333b,#c40f18);border-color:#7d0a10;font-size:19px}
+  .cbtn:disabled{opacity:.35;cursor:not-allowed}
+  .vol-wrap{display:flex;align-items:center;gap:9px;flex:1;min-width:170px}
+  .vol-wrap input[type=range]{flex:1;accent-color:var(--red2);height:5px}
+  .vol-label{font-size:12px;color:var(--muted);min-width:40px;font-variant-numeric:tabular-nums}
+  select.sel{
+    background:#1c2231;color:#fff;border:1px solid var(--line);border-radius:11px;
+    padding:11px 12px;font-size:13px;font-weight:700;max-width:170px;
+  }
+  .hint-line{color:var(--muted);font-size:12.5px;margin-top:9px;text-align:center}
+
+  /* ---------- Remote ---------- */
+  .remote{
+    background:linear-gradient(180deg,#232833,#14181f 70%);
+    border:1px solid #353e52;border-radius:26px;padding:18px 16px 16px;
+    box-shadow:0 24px 50px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.09);
+    position:sticky;top:84px;
+  }
+  .remote-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .remote-head .lbl{font-size:11px;letter-spacing:3px;color:#7d869b;font-weight:700}
+  .r-power{
+    width:52px;height:52px;border-radius:50%;border:2px solid #6d1a21;
+    background:radial-gradient(circle at 35% 30%,#ff5a61,#b30d15 65%);color:#fff;font-size:20px;font-weight:900;
+    box-shadow:0 6px 16px rgba(232,35,42,.4);
+  }
+  .r-power:active{transform:scale(.93)}
+  .r-led{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+  .r-led.off{background:#e8232a;box-shadow:0 0 10px #e8232a}
+  .r-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .r-group{text-align:center}
+  .r-group .cap{font-size:10px;letter-spacing:2px;color:#7d869b;font-weight:800;margin-bottom:6px}
+  .r-stack{display:flex;flex-direction:column;gap:7px}
+  .r-btn{
+    border:1px solid #3a435a;background:linear-gradient(180deg,#2b3244,#1a1f2b);color:#e8edf6;
+    border-radius:13px;padding:11px 6px;font-size:13px;font-weight:800;transition:.12s;
+    box-shadow:0 3px 0 #0a0c10;
+  }
+  .r-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0a0c10;background:#343e58}
+  .r-btn.icon{font-size:16px}
+  .dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:190px;margin:0 auto 14px}
+  .dpad .r-btn{padding:13px 4px;font-size:15px}
+  .dpad .ok{background:linear-gradient(180deg,#f0333b,#b30d15);border-color:#7d0a10;font-size:12px;letter-spacing:1px}
+  .dpad .blank{background:transparent;border-color:transparent;box-shadow:none}
+  .numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .numpad .r-btn{border-radius:50%;aspect-ratio:1;font-size:17px;padding:0}
+  .r-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .r-actions .r-btn{font-size:11px;padding:10px 2px}
+  .r-colors{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .r-color{height:14px;border-radius:8px;border:1px solid rgba(255,255,255,.2);padding:0}
+  .r-color:active{transform:scale(.92)}
+  .remote-note{color:#788296;font-size:11.5px;text-align:center;margin-top:11px;line-height:1.6}
+
+  /* ---------- Guide ---------- */
+  .guide{margin-top:34px}
+  .guide-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .guide-head h2{margin:0;font-size:24px}
+  .guide-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+  .count-pill{background:#1c2231;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .search{
+    flex:1;min-width:230px;display:flex;align-items:center;gap:9px;
+    background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:0 14px;
+  }
+  .search input{
+    flex:1;background:transparent;border:0;outline:0;color:#fff;font-size:15px;padding:13px 0;font-family:inherit;
+  }
+  .search input::placeholder{color:#6d768c}
+  .pills{display:flex;gap:8px;flex-wrap:wrap}
+  .cat-pill{
+    border:1px solid var(--line);background:#171c29;color:#c9d2e4;border-radius:999px;
+    padding:9px 15px;font-size:13px;font-weight:700;transition:.15s;
+  }
+  .cat-pill:hover{border-color:#455273;color:#fff}
+  .cat-pill.active{background:linear-gradient(180deg,#f0333b,#c40f18);border-color:#7d0a10;color:#fff}
+
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(218px,1fr));gap:13px;margin-top:6px;
+  }
+  .card{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:var(--radius);padding:14px;
+    position:relative;cursor:pointer;transition:.18s;text-align:start;width:100%;color:var(--text);
+  }
+  .card:hover{transform:translateY(-3px);border-color:#3d4a68;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+  .card.active{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 14px 34px rgba(232,35,42,.22)}
+  .card .top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:11px}
+  .ch-no{font-size:13px;font-weight:900;color:var(--gold);letter-spacing:1px;font-variant-numeric:tabular-nums}
+  .star{
+    width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#1a2030;color:#8b93a5;font-size:16px;
+  }
+  .star.on{color:#ffd97a;border-color:#6b5312;background:#2c230c}
+  .logo-box{
+    height:62px;border-radius:12px;background:#fff;display:grid;place-items:center;margin-bottom:12px;overflow:hidden;padding:8px;position:relative;
+  }
+  .logo-box img{max-width:100%;max-height:100%;object-fit:contain;position:relative;z-index:1}
+  .logo-fallback{
+    position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:900;color:#39415a;
+    background:linear-gradient(135deg,#eef1f6,#d7dde8);
+  }
+  .card .nm{font-size:16.5px;font-weight:800;margin:0}
+  .card .en{color:var(--muted);font-size:12px;margin:3px 0 11px;letter-spacing:.3px}
+  .card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .now-playing-tag{
+    position:absolute;bottom:14px;inset-inline-end:14px;display:none;align-items:center;gap:6px;
+    color:#ff8f94;font-size:11px;font-weight:800;
+  }
+  .card.active .now-playing-tag{display:inline-flex}
+  .empty{
+    border:1.5px dashed #333d55;border-radius:var(--radius);padding:38px 16px;text-align:center;color:var(--muted);
+  }
+
+  /* ---------- Tips / footer ---------- */
+  .tips{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:13px;margin-top:30px;
+  }
+  .tip{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px}
+  .tip h3{margin:0 0 9px;font-size:16px}
+  .tip p,.tip li{color:var(--muted);font-size:13.5px;line-height:1.85}
+  .tip ul{margin:0;padding-inline-start:19px}
+  kbd{
+    background:#232a3d;border:1px solid #3a455f;border-bottom-width:3px;border-radius:7px;
+    padding:1px 8px;font-size:12px;color:#fff;font-family:inherit;font-weight:700;
+  }
+  footer{
+    border-top:1px solid var(--line);color:#768091;font-size:12.5px;line-height:1.9;
+    padding:22px 18px;text-align:center;
+  }
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);z-index:100;
+    background:#1d2436;border:1px solid #3d4a68;color:#fff;padding:12px 20px;border-radius:999px;
+    font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 16px 36px rgba(0,0,0,.5);
+    max-width:92vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:980px){
+    .stage{grid-template-columns:1fr}
+    .remote{position:static;max-width:420px;margin:4px auto 0;width:100%}
+    .brand h1{font-size:18px}
+  }
+  @media (max-width:560px){
+    .tv-frame{padding:9px;border-radius:14px}
+    .ch-num{font-size:24px}.ch-meta .n{font-size:16px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+    .clockbox .time{font-size:16px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">📺</div>
+    <h1>تلفزيون مصر <small>EGYPT TV • LIVE</small></h1>
+    <span class="live-badge"><span class="live-dot"></span> بث مباشر</span>
+  </div>
+  <div class="clockbox">
+    <div class="time" id="clock">--:--:--</div>
+    <div class="date" id="dateLine">القاهرة، مصر 🇪🇬</div>
+  </div>
+</header>
+
+<main>
+  <section class="stage">
+    <!-- ===== TV ===== -->
+    <div class="tv-col">
+      <div class="tv-outer">
+        <div class="ambient" id="ambient"></div>
+        <div class="tv-frame" id="tvFrame">
+          <div class="tv-screen" id="tvScreen">
+            <video id="video" playsinline preload="auto"></video>
+
+            <div class="live-bug" id="liveBug"><span class="live-dot"></span><span id="liveBugText">مباشر</span></div>
+            <img class="corner-logo hidden" id="cornerLogo" alt="شعار القناة">
+
+            <button class="ch-side-btn" id="chUpBtn" title="القناة التالية">▲<small>CH+</small></button>
+            <button class="ch-side-btn" id="chDownBtn" title="القناة السابقة">▼<small>CH−</small></button>
+
+            <div class="channel-banner gone" id="channelBanner">
+              <div class="ch-num" id="bannerNum">001</div>
+              <div class="ch-meta">
+                <div class="n" id="bannerName">—</div>
+                <div class="s" id="bannerSub">—</div>
+              </div>
+              <span class="pill red" id="bannerCat">مباشر</span>
+            </div>
+
+            <div class="num-entry hidden" id="numEntry">0</div>
+            <button class="sound-prompt hidden" id="soundPrompt">🔊 اضغط هنا لتشغيل الصوت</button>
+
+            <div class="overlay hidden" id="spinner">
+              <div>
+                <div class="spin"></div>
+                <div style="font-weight:700">جاري الاتصال بالقناة…</div>
+                <div style="color:#aab3c5;font-size:13px;margin-top:5px" id="spinnerSub">لحظات وهيشتغل</div>
+              </div>
+            </div>
+
+            <div class="overlay hidden" id="errorOverlay">
+              <div class="err-box">
+                <div style="font-size:44px">📡</div>
+                <h3 id="errorTitle">القناة مش بترد دلوقتي</h3>
+                <p id="errorMsg">السيرفر بتاع القناة ممكن يكون مشغول أو البث وقع مؤقتاً. جرّب تاني، أو انقل للقناة اللي بعدها.</p>
+                <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
+                  <button class="btn primary" id="retryBtn">🔄 إعادة المحاولة</button>
+                  <button class="btn" id="errNextBtn">القناة التالية ⏭</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="overlay hidden" id="infoOverlay" style="background:linear-gradient(160deg, rgba(8,10,18,.94), rgba(26,8,12,.9))">
+              <div class="err-box">
+                <div style="font-size:46px" id="infoIcon">📡</div>
+                <h3 id="infoTitle">—</h3>
+                <p id="infoMsg" style="color:#c6cddc">—</p>
+                <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
+                  <button class="btn primary" id="infoNextBtn">القناة التالية ⏭</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="overlay hidden" id="offOverlay">
+              <div>
+                <div class="big">⏻</div>
+                <div style="font-size:18px;font-weight:700;color:#8b93a5">التلفزيون مطفي</div>
+                <div style="font-size:13px;margin-top:6px">دوس زرار الباور الأحمر في الريموت عشان تشغّله</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="stand"></div>
+        <div class="brand-row"><span>EGYPT&nbsp;TV</span><span class="stand-led" id="standLed"></span><span>4K&nbsp;•&nbsp;LIVE</span></div>
+      </div>
+
+      <!-- now playing -->
+      <div class="nowbar">
+        <div class="now-logo"><span id="nowFallback" style="font-weight:900;color:#39415a;font-size:19px">—</span><img id="nowLogo" alt="" class="hidden"></div>
+        <div class="now-info">
+          <div class="n"><span id="nowName">اختر قناة</span></div>
+          <div class="s" id="nowSub">جرّب تلفزيون مصر — دوس على أي قناة تحت أو استخدم الريموت</div>
+        </div>
+        <span class="pill green hidden" id="nowQualityPill">—</span>
+        <button class="fav-btn" id="favNowBtn">☆ مفضلة</button>
+      </div>
+
+      <!-- controls -->
+      <div class="control-bar">
+        <button class="cbtn play" id="playBtn" title="تشغيل / إيقاف (مسافة)">▶</button>
+        <button class="cbtn" id="prevChBtn" title="القناة السابقة">⏮</button>
+        <button class="cbtn" id="nextChBtn" title="القناة التالية">⏭</button>
+        <div class="vol-wrap">
+          <button class="cbtn" id="muteBtn" title="كتم الصوت (M)">🔊</button>
+          <input type="range" id="volSlider" min="0" max="1" step="0.05" value="0.8" title="الصوت">
+          <span class="vol-label" id="volLabel">80%</span>
+        </div>
+        <select class="sel hidden" id="qualitySelect" title="الجودة"><option value="-1">جودة تلقائية</option></select>
+        <button class="cbtn" id="pipBtn" title="صورة داخل صورة">🖼</button>
+        <button class="cbtn" id="fsBtn" title="ملء الشاشة (F)">⛶</button>
+      </div>
+      <div class="hint-line" id="hintLine">💡 اقلب بين القنوات بالأسهم ↑ ↓ أو اسحب على الشاشة لفوق وتحت • دوس F لملء الشاشة • اكتب رقم القناة زي الريموت بالظبط</div>
+    </div>
+
+    <!-- ===== Remote ===== -->
+    <aside class="remote" aria-label="ريموت كنترول">
+      <div class="remote-head">
+        <button class="r-power" id="powerBtn" title="الباور">⏻</button>
+        <span class="lbl">REMOTE</span>
+        <span class="r-led" id="powerLed"></span>
+      </div>
+
+      <div class="r-row">
+        <div class="r-group">
+          <div class="cap">VOL الصوت</div>
+          <div class="r-stack">
+            <button class="r-btn icon" id="volUpBtn">＋</button>
+            <button class="r-btn icon" id="volDownBtn">－</button>
+          </div>
+        </div>
+        <div class="r-group">
+          <div class="cap">CH القنوات</div>
+          <div class="r-stack">
+            <button class="r-btn icon" id="chUpBtn2">▲</button>
+            <button class="r-btn icon" id="chDownBtn2">▼</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dpad">
+        <span class="blank"></span>
+        <button class="r-btn" id="dUp" title="القناة التالية">▲</button>
+        <span class="blank"></span>
+        <button class="r-btn" id="dLeft" title="الصوت أقل">◀</button>
+        <button class="r-btn ok" id="dOk">OK</button>
+        <button class="r-btn" id="dRight" title="الصوت أعلى">▶</button>
+        <span class="blank"></span>
+        <button class="r-btn" id="dDown" title="القناة السابقة">▼</button>
+        <span class="blank"></span>
+      </div>
+
+      <div class="numpad" id="numpad">
+        <button class="r-btn" data-num="1">1</button>
+        <button class="r-btn" data-num="2">2</button>
+        <button class="r-btn" data-num="3">3</button>
+        <button class="r-btn" data-num="4">4</button>
+        <button class="r-btn" data-num="5">5</button>
+        <button class="r-btn" data-num="6">6</button>
+        <button class="r-btn" data-num="7">7</button>
+        <button class="r-btn" data-num="8">8</button>
+        <button class="r-btn" data-num="9">9</button>
+        <button class="r-btn" id="favBtnRemote" title="المفضلة">★</button>
+        <button class="r-btn" data-num="0">0</button>
+        <button class="r-btn" id="backBtn" title="رجوع للقناة اللي قبلها">↩</button>
+      </div>
+
+      <div class="r-actions">
+        <button class="r-btn" id="muteBtn2">🔇 كتم</button>
+        <button class="r-btn" id="menuBtn">☰ قائمة</button>
+        <button class="r-btn" id="fsBtn2">⛶ ملء</button>
+        <button class="r-btn" id="pipBtn2">🖼 PiP</button>
+      </div>
+
+      <div class="r-colors">
+        <button class="r-color" data-cat="news" title="أخبار" style="background:#e8232a"></button>
+        <button class="r-color" data-cat="series" title="مسلسلات" style="background:#2ecc71"></button>
+        <button class="r-color" data-cat="movies" title="أفلام" style="background:#f1c40f"></button>
+        <button class="r-color" data-cat="music" title="موسيقى" style="background:#3498db"></button>
+      </div>
+      <div class="remote-note">الأزرار الملونة بتنقّلك على طول لتصنيف القنوات ده في الدليل تحت. واكتب رقم القناة وهتتنقل ليها على طول.</div>
+    </aside>
+  </section>
+
+  <!-- ===== Guide ===== -->
+  <section class="guide" id="guide">
+    <div class="guide-head">
+      <div>
+        <h2>دليل القنوات 📋</h2>
+        <p>دوس على أي قناة عشان تتفرج دلوقتي — أو علّم على النجمة عشان تحطها في مفضلتك</p>
+      </div>
+      <span class="count-pill" id="countPill">—</span>
+    </div>
+
+    <div class="toolbar">
+      <label class="search">🔎<input id="searchInput" type="search" placeholder="دوّر على قناة… مثال: سي بي سي، DMC، إكسترا" autocomplete="off"></label>
+    </div>
+    <div class="pills" id="catPills"></div>
+
+    <div class="grid" id="channelGrid"></div>
+    <div class="empty hidden" id="emptyState">
+      <div style="font-size:34px;margin-bottom:8px">🔍</div>
+      مفيش قنوات مطابقة لبحثك — جرّب كلمة تانية أو امسح البحث.
+    </div>
+  </section>
+
+  <!-- ===== Tips ===== -->
+  <section class="tips">
+    <div class="tip">
+      <h3>🎮 إزاي تستخدم التلفزيون؟</h3>
+      <ul>
+        <li>قلّب القنوات بالريموت، أو بالأسهم <kbd>↑</kbd> <kbd>↓</kbd> في الكيبورد، أو اسحب على الشاشة.</li>
+        <li><kbd>M</kbd> كتم الصوت • <kbd>F</kbd> ملء الشاشة • <kbd>Space</kbd> تشغيل/إيقاف.</li>
+        <li>اكتب رقم القناة (زي <kbd>005</kbd>) وهينقّلك ليها على طول.</li>
+      </ul>
+    </div>
+    <div class="tip">
+      <h3>📡 كام كلمة عن البث</h3>
+      <p>القنوات هنا بث مباشر من مصادرها العامة المجانية المتاحة على الإنترنت (قوائم iptv-org العامة)، والسايت بيوصّلك بيها من غير ما يخزّن أي فيديو. لو قناة وقعت أو كانت تقيلة، جرّب تحدّثها من زرار إعادة المحاولة أو انقل للي بعدها — ده بيحصل ساعات في كل المواقع المشابهة.</p>
+    </div>
+    <div class="tip">
+      <h3>📡 قنوات من غير بث IPTV أونلاين</h3>
+      <p>طلبت إن البث يكون IPTV مش يوتيوب — فشيلنا يوتيوب نهائياً. دوّرنا على بث IPTV (HLS) لقنوات ON والحياة والنهار في قوائم IPTV العامة ومواقع البث، وملاقيناش أي رابط شغال يمكن التأكد منه (بثهم الرسمي أونلاين مش متاح بصيغة IPTV عامة). عشان كده القنوات دي موجودة في الدليل بعلامة <b>«فضائية فقط»</b> ككارت تعريفي. <b>لو عندك روابط IPTV للقنوات دي من أي اشتراك أو مصدر، ابعتهالي وهضيفها فوراً في مكانها.</b></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  تلفزيون مصر — EGYPT TV • بث مباشر لقنوات مصرية مجانية على الإنترنت • لا يتم استضافة أو تخزين أي محتوى مرئي على هذا الموقع، والبث يُمرَّر مباشرةً من مصادره العامة.<br>
+  القنوات متاحة حسب توفر بثّها العام في وقت المشاهدة وقد تتغير جودتها أو تتوقف مؤقتاً.
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="hls.min.js"></script>
+<script>
+"use strict";
+/* ================= Channels =================
+   type "hls" = public HLS (m3u8) stream, relayed through /proxy
+   type "sat" = satellite-only info card (no public IPTV/HLS stream available)
+   type "soon"= coming-soon info card
+   Sources: iptv-org Egypt playlist (iptv-org.github.io/iptv/countries/eg.m3u), checked Dec 2026 */
+const CHANNELS = [
+  /* ===== DMC group ===== */
+  {name:"دي إم سي",        en:"DMC",                  cat:"general",       q:"720p",  url:"http://edge02.cdn.omxx.net/live/ar/eg/dmc/dmc/index.m3u8",                       logo:"https://i.imgur.com/iy70Xxr.png"},
+  {name:"دي إم سي دراما",  en:"DMC Drama",            cat:"series",        q:"720p",  url:"http://edge02.cdn.omxx.net/live/ar/eg/dmc/dmc_drama/index.m3u8",                 logo:"https://i.imgur.com/OOXylJI.png"},
+  /* ===== CBC group ===== */
+  {name:"سي بي سي",        en:"CBC Egypt",            cat:"general",       q:"1080p", url:"http://edge02.cdn.omxx.net/live/ar/eg/cbc/cbc/index.m3u8",                       logo:"https://i.imgur.com/8apNaLP.png"},
+  {name:"سي بي سي دراما",  en:"CBC Drama",            cat:"series",        q:"720p",  url:"http://edge02.cdn.omxx.net/live/ar/eg/cbc/cbc_drama/index.m3u8",                 logo:"https://i.imgur.com/I8YdakH.png"},
+  {name:"سي بي سي سفرة",   en:"CBC Sofra",            cat:"lifestyle",     q:"720p",  url:"http://edge02.cdn.omxx.net/live/ar/eg/cbc/cbc_sofra/index.m3u8",                 logo:"https://i.imgur.com/YAdk2WR.png"},
+  /* ===== ON group (satellite channels — no public IPTV/HLS stream) ===== */
+  {name:"أون",             en:"ON",                   cat:"general",       q:"فضائية فقط", type:"sat", note:"قناة ترفيهية مصرية على نايل سات. مفيش بث IPTV عام ومتاح رسمياً ليها حالياً — دوّرنا في قوائم IPTV العامة وملاقيناش رابط HLS شغال يمكن التأكد منه. القناة متاحة على الرسيفر.", logo:"https://yt3.googleusercontent.com/ytc/AIdro_nhQGLEY2HSTnjlOCerTEOieWKa22R0l3JqhM4C_L0KJ38=s176-c-k-c0x00ffffff-no-rj-mo"},
+  {name:"أون دراما",       en:"ON Drama",             cat:"series",        q:"فضائية فقط", type:"sat", note:"قناة مسلسلات شبكة ON على نايل سات. مفيش بث IPTV عام ومتاح رسمياً ليها حالياً — دوّرنا في قوائم IPTV العامة وملاقيناش رابط HLS شغال يمكن التأكد منه. القناة متاحة على الرسيفر.", logo:"https://yt3.googleusercontent.com/9cBSyiv7oT5M-tali-tpIK10YkiQjgAJPZlR1Ler-BVohG_PzeqPvJF3ip2vcE3YHOw_nBj6=s176-c-k-c0x00ffffff-no-rj-mo"},
+  {name:"أون سبورت",       en:"ON Sport",             cat:"sports",        q:"فضائية فقط", type:"sat", note:"قناة رياضية على نايل سات ضمن شبكة أون سبورت. بث المباريات أونلاين مش متاح مجاناً لحقوق البث، والقناة متاحة على الرسيفر والتطبيق الرسمي لأون سبورت.", logo:"https://yt3.googleusercontent.com/NqmOcrbU9uQ7VCjr7jRaN5kUGGJxEKDZzaF3tRhaTrGjhNr8nehQuL-SHSqGRZc6VluI8Y9m=s176-c-k-c0x00ffffff-no-rj-mo"},
+  {name:"أون سبورت ماكس",  en:"ON Sport Max",         cat:"sports",        q:"فضائية فقط", type:"sat", note:"قناة رياضية على نايل سات لإذاعة المباريات المتزامنة. بث المباريات أونلاين مش متاح مجاناً لحقوق البث، والقناة متاحة على الرسيفر والتطبيق الرسمي لأون سبورت.", logo:"https://yt3.googleusercontent.com/s4l1dhSX87jbq-UU8w5p6m7dA04x5Cif-pffbWMf8yaei9LjG_oMSdZUvIH8Z7qchdAasGTRngw=s176-c-k-c0x00ffffff-no-rj-mo"},
+  {name:"أون سبورت بلس",   en:"ON Sport Plus",        cat:"sports",        q:"فضائية فقط", type:"sat", note:"قناة رياضية فضائية ضمن شبكة أون سبورت على نايل سات — التردد 11977 رأسي، معدل ترميز 27500. بث المباريات أونلاين مش متاح مجاناً لحقوق البث، والقناة متاحة على الرسيفر والتطبيق الرسمي لأون سبورت.", logo:""},
+  /* ===== Rotana group ===== */
+  {name:"روتانا سينما مصر",en:"Rotana Cinema Egypt",  cat:"movies",        q:"1080p", url:"https://rotana.hibridcdn.net/rotananet/cinemamasr_net-7Y83PP5adWixDF93/playlist.m3u8", referer:"https://rotana.net/", logo:"https://i.imgur.com/dGlKoLW.png"},
+  {name:"روتانا سينما السعودية",en:"Rotana Cinema KSA",cat:"movies",        q:"540p",  url:"https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_cinema/live.livx/playlist.m3u8", logo:"https://i.imgur.com/pGgp38I.png"},
+  {name:"روتانا دراما",    en:"Rotana Drama",         cat:"series",        q:"1080p", url:"https://rotana.hibridcdn.net/rotananet/drama_net-7Y83PP5adWixDF93/playlist.m3u8", referer:"https://rotana.net/", logo:"https://i.imgur.com/btnhPjZ.png"},
+  {name:"روتانا كوميدي",   en:"Rotana Comedy",        cat:"comedy",        q:"1080p", url:"https://rotana.hibridcdn.net/rotananet/comedy_net-7Y83PP5adWixDF93/playlist.m3u8", referer:"https://rotana.net/", logo:"https://i.imgur.com/IlT8U6S.png"},
+  {name:"روتانا خليجية",   en:"Rotana Khalijiah",     cat:"general",       q:"1080p", url:"https://rotana.hibridcdn.net/rotananet/khaleejiya_net-7Y83PP5adWixDF93/playlist.m3u8", referer:"https://rotana.net/", logo:"https://i.imgur.com/6HMluzv.png"},
+  {name:"روتانا كلاسيك",   en:"Rotana Classic",       cat:"movies",        q:"540p",  url:"https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_classic/live.livx/playlist.m3u8", logo:"https://i.imgur.com/pMMUvkt.png"},
+  {name:"روتانا كليب",     en:"Rotana Clip",          cat:"music",         q:"540p",  url:"https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_clip/live.livx/playlist.m3u8", logo:"https://i.imgur.com/nhREk0o.png"},
+  {name:"روتانا ميوزك",    en:"Rotana Music",         cat:"music",         q:"540p",  url:"https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_music/live.livx/playlist.m3u8", logo:"https://i.imgur.com/2zFQbQi.png"},
+  {name:"الرسالة",         en:"Al Resalah TV",        cat:"religious",     q:"1080p", url:"https://rotana.hibridcdn.net/rotananet/risala_net-7Y83PP5adWixDF93/playlist.m3u8", referer:"https://rotana.net/", logo:"https://i.imgur.com/7o4HgrP.png"},
+  {name:"إل بي سي سات",    en:"LBC Sat",              cat:"general",       q:"576p",  url:"http://185.9.2.18/chid_327/index.m3u8", referer:"https://entv.dz/",                 logo:"https://s3.eu-central-1.amazonaws.com/rotana.website/channels/1688402500.webp"},
+  {name:"إل بي سي الدولية",en:"LBC International",    cat:"general",       q:"1080p", url:"http://185.9.2.18/chid_521/index.m3u8", referer:"https://entv.dz/",                 logo:"https://i.imgur.com/h26xtUv.png"},
+  {name:"روتانا كيدز",     en:"Rotana Kids",          cat:"kids",          q:"فضائية فقط", type:"sat", note:"قناة أطفال شبكة روتانا على نايل سات. البث المباشر أونلاين حالياً مش متاح — القناة متاحة على الرسيفر، وأول ما بثها الأونلاين يرجع هنضيفه هنا.", logo:""},
+  /* ===== Al Hayah group ===== */
+  {name:"الحياة",          en:"Al Hayah TV",          cat:"general",       q:"فضائية فقط", type:"sat", note:"قناة ترفيهية مصرية على نايل سات. مفيش بث IPTV عام ومتاح رسمياً ليها حالياً — دوّرنا في قوائم IPTV العامة وملاقيناش رابط HLS شغال يمكن التأكد منه. القناة متاحة على الرسيفر.", logo:""},
+  {name:"الحياة دراما",    en:"Al Hayah Drama",       cat:"series",        q:"فضائية فقط", type:"sat", note:"القناة التانية لشبكة الحياة المتخصصة في المسلسلات على نايل سات. مفيش بث IPTV عام ومتاح رسمياً ليها حالياً — دوّرنا في قوائم IPTV العامة وملاقيناش رابط HLS شغال يمكن التأكد منه. القناة متاحة على الرسيفر.", logo:""},
+  /* ===== MBC group ===== */
+  {name:"إم بي سي مصر",    en:"MBC Masr",             cat:"general",       q:"1080p", url:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr/956eac069c78a35d47245db6cdbb1575/index.m3u8", logo:"https://i.imgur.com/o2elx0u.png"},
+  {name:"إم بي سي مصر 2",  en:"MBC Masr 2",           cat:"general",       q:"1080p", url:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-2/754931856515075b0aabf0e583495c68/index.m3u8", logo:"https://i.imgur.com/KHo7Gtn.png"},
+  {name:"إم بي سي مصر دراما",en:"MBC Masr Drama",     cat:"series",        q:"1080p", url:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-drama/567b703c19ede6598222de81b0e4508b/index.m3u8", logo:"https://media0070.elcinema.com/tvguide/1399_1.png"},
+  {name:"إم بي سي مصر كوميدي",en:"MBC Masr Comedy",   cat:"comedy",        q:"قريباً 2027", type:"soon", note:"قناة كوميديا جديدة من مجموعة MBC بتنطلق رسمياً في يناير 2027 بشعار «في الضحك مبنهزرش»، والتردد المعلن على نايل سات: 12206 رأسي، معدل ترميز 27500. ضفناها في الدليل من دلوقتي، وأول ما تنطلق هنضيف بثها المباشر هنا.", logo:""},
+  {name:"إم بي سي 1",      en:"MBC 1 Egypt",          cat:"general",       q:"1080p", url:"https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-1-na/eec141533c90dd34722c503a296dd0d8/index.m3u8", logo:"https://i.imgur.com/CiA3plN.png"},
+  /* ===== News & general ===== */
+  {name:"إكسترا نيوز",     en:"Extra News",           cat:"news",          q:"1080p", url:"http://edge02.cdn.omxx.net/live/ar/eg/xx/extra_news/index.m3u8",                 logo:"https://i.imgur.com/9HREF7o.png"},
+  {name:"القاهرة الإخبارية",en:"Al Qahera News",      cat:"news",          q:"1080p", url:"http://edge02.cdn.omxx.net/live/ar/eg/xx/alqahera_news/index.m3u8",               logo:"https://i.imgur.com/37t7yfO.png"},
+  {name:"القاهرة والناس",  en:"Al Kahera Wal Nas",    cat:"general",       q:"576p",  url:"http://edge02.cdn.omxx.net/live/ar/eg/xx/alkahera_wal_nas/index.m3u8",            logo:"https://i.ibb.co/SD0YYqYW/alkahera-welnas.png"},
+  {name:"تين",             en:"TeN TV",               cat:"general",       q:"576p",  url:"http://edge02.cdn.omxx.net/live/ar/eg/xx/ten/index.m3u8",                       logo:"https://i.imgur.com/gMnn6PD.png"},
+  {name:"النهار",          en:"Al Nahar TV",          cat:"general",       q:"فضائية فقط", type:"sat", note:"قناة مصرية منوعة على نايل سات. مفيش بث IPTV عام ومتاح رسمياً ليها حالياً — دوّرنا في قوائم IPTV العامة وملاقيناش رابط HLS شغال يمكن التأكد منه. القناة متاحة على الرسيفر.", logo:""},
+  {name:"النهار دراما",    en:"Al Nahar Drama",       cat:"series",        q:"فضائية فقط", type:"sat", note:"قناة مسلسلات شبكة النهار على نايل سات. مفيش بث IPTV عام ومتاح رسمياً ليها حالياً — دوّرنا في قوائم IPTV العامة وملاقيناش رابط HLS شغال يمكن التأكد منه. القناة متاحة على الرسيفر.", logo:""},
+  {name:"نايل دراما",      en:"Nile Drama",           cat:"series",        q:"576p",  url:"http://185.9.2.18/chid_352/index.m3u8", referer:"https://entv.dz/",                 logo:"https://i.imgur.com/FasJFMM.png"},
+  {name:"ميكس بالعربي",    en:"Mix Bel Araby",        cat:"entertainment", q:"720p",  url:"http://edge02.cdn.omxx.net/live/ar/eg/xx/mix_bel_araby/index.m3u8",               logo:"https://i.imgur.com/KucgM9c.png"},
+  {name:"ميكس وان",        en:"Mix One",              cat:"entertainment", q:"576p",  url:"http://edge02.cdn.omxx.net/live/ar/eg/xx/mix_one/index.m3u8",                     logo:""},
+  {name:"راديو 9090",      en:"El Radio 9090 FM",     cat:"music",         q:"480p",  url:"https://9090video.mobtada.com/hls/stream.m3u8",                                  logo:"https://www.9090.fm/images/logo.png"},
+  {name:"مزيكا",          en:"Mazzika",              cat:"music",         q:"576p",  url:"http://149.100.11.235:8080/Mazzika/index.m3u8",                                    logo:"https://i.imgur.com/P7PUHIx.png"},
+  {name:"كوجي",           en:"Koogi TV",             cat:"kids",          q:"1080p", url:"https://5d658d7e9f562.streamlock.net/koogi.tv/koogi.smil/playlist.m3u8",         logo:"https://i.imgur.com/zojMTP9.png"},
+  {name:"أغابي",          en:"Aghapy TV",            cat:"religious",     q:"1080p", url:"https://5b622f07944df.streamlock.net/aghapy.tv/aghapy.smil/playlist.m3u8",        logo:"https://upload.wikimedia.org/wikipedia/en/e/eb/AghapyTV.jpg"},
+  {name:"القبطية CTV",    en:"Coptic TV",            cat:"religious",     q:"720p",  url:"https://ctv.icopts.app/CTV/index.fmp4.m3u8",                                     logo:"https://www.ctvchannel.tv/images/CTV-logo-white.png"},
+  {name:"هدى",            en:"Huda TV",              cat:"religious",     q:"720p",  url:"https://cdn.bestream.io:19360/elfaro1/elfaro1.m3u8",                             logo:"https://i.imgur.com/1UUjU26.png"},
+  {name:"الفتح",          en:"Alfath Sonnah TV",     cat:"religious",     q:"1080p", url:"https://alfat7-q.com:5443/alsona/streams/096709129419176949609301.m3u8",         logo:"https://i.imgur.com/7VYJStp.png"},
+  {name:"الغد",           en:"Al Ghad TV",           cat:"news",          q:"1080p", url:"https://eazyvwqssi.erbvr.com/alghadtv/alghadtv.m3u8",                            logo:"https://i.imgur.com/ga6NXb9.png"},
+  {name:"إكسترا لايف",    en:"Extra Live",           cat:"news",          q:"1080p", url:"http://edge02.cdn.omxx.net/live/ar/eg/xx/extra_live/index.m3u8",                   logo:"https://i.imgur.com/Cv2O0Cj.png"},
+  {name:"القاهرة والناس 2",en:"Al Kahera Wal Nas 2",  cat:"general",       q:"576p",  url:"http://edge02.cdn.omxx.net/live/ar/eg/xx/alkahera_wal_nas_2/index.m3u8",          logo:"https://i.imgur.com/5GVcS8t.png"},
+  {name:"هي",             en:"Hya TV",               cat:"entertainment", q:"576p",  url:"http://edge02.cdn.omxx.net/live/ar/eg/xx/hya/index.m3u8",                          logo:"https://i.imgur.com/XjBIi0e.png"},
+  {name:"وطن",            en:"Watan TV",             cat:"general",       q:"1080p", url:"https://rp.tactivemedia.com/watantv_source/live/playlist.m3u8",                  logo:"https://i.imgur.com/pZyKaUH.png"},
+  {name:"مكملين",         en:"Mekameleen TV",        cat:"news",          q:"720p",  url:"https://mn-nl.mncdn.com/mekameleen/smil:mekameleentv.smil/playlist.m3u8",        logo:"https://i.imgur.com/q7iVchl.png"},
+  {name:"بي بي سي إيرث",  en:"BBC Earth Middle East",cat:"documentary",   q:"720p",  url:"http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_bbc_earth_hd/index.m3u8",        logo:"https://upload.wikimedia.org/wikipedia/commons/7/7e/BBC_Earth_2023.svg"},
+  {name:"ATVSat",         en:"ATVSat",               cat:"religious",     q:"1080p", url:"https://stream.atvsat.com/atvsatlive/smil:atvsatlive.smil/playlist.m3u8",         logo:"https://i.imgur.com/pwM5txv.png"},
+  {name:"البشارة GTV",    en:"Elbeshara GTV",        cat:"religious",     q:"1080p", url:"http://media3.smc-host.com:1935/elbesharagtv.com/gtv.smil/playlist.m3u8",         logo:"https://i.imgur.com/b0Wx7pE.png"},
+];
+const CAT_LABEL = {
+  general:"عامة", news:"أخبار", series:"مسلسلات", movies:"أفلام",
+  entertainment:"ترفيه", music:"موسيقى وراديو", kids:"أطفال",
+  religious:"ديني", lifestyle:"طبخ ولايف ستايل", documentary:"وثائقي",
+  sports:"رياضة", comedy:"كوميديا"
+};
+const CAT_ORDER = ["general","news","series","movies","comedy","sports","entertainment","music","kids","religious","lifestyle","documentary"];
+const CAT_GLOW = {
+  general:"#e8232a", news:"#2f7de1", series:"#9b4dff", movies:"#e8b13a",
+  entertainment:"#ff7a3d", music:"#2ec4b6", kids:"#ff5fa2",
+  religious:"#e8d27a", lifestyle:"#2ecc71", documentary:"#4dc3ff",
+  sports:"#37d67a", comedy:"#ff9f43"
+};
+const pad3 = n => String(n).padStart(3,"0");
+const initials = name => name.replace(/\s+/g," ").trim().slice(0,2);
+
+/* ================= State ================= */
+let current = -1;
+let previous = -1;
+let power = true;
+let hls = null;
+let playToken = 0;
+let activeFilter = "all";
+let searchQuery = "";
+let bannerTimer = null;
+let stallTimer = null;
+
+const $ = id => document.getElementById(id);
+const video = $("video"), tvScreen = $("tvScreen");
+
+const OLD_ORDER = ["CBC Egypt","DMC","MBC Masr","MBC Masr 2","Extra News","Al Qahera News","Al Kahera Wal Nas","TeN TV","ON Live","Al Hayah TV","Al Nahar TV","ON Drama","Al Nahar Drama","CBC Drama","DMC Drama","MBC Masr Drama","Nile Drama","CBC Sofra","Mix Bel Araby","Mix One","Rotana Cinema Egypt","MBC 1 Egypt","El Radio 9090 FM","Mazzika","Koogi TV","Aghapy TV","Coptic TV","Huda TV","Alfath Sonnah TV","Al Ghad TV","Extra Live","Al Kahera Wal Nas 2","Hya TV","Watan TV","Mekameleen TV","BBC Earth Middle East","ATVSat","Elbeshara GTV"];
+let favorites = new Set();
+let favsMigrated = false;
+try {
+  const rawFavs = JSON.parse(localStorage.getItem("egtv_favs") || "[]");
+  rawFavs.forEach(v=>{
+    if(typeof v === "number"){ favsMigrated = true; const en = OLD_ORDER[v]; if(en) favorites.add(en); }
+    else favorites.add(v);
+  });
+} catch(e){}
+const saveFavs = () => { try{ localStorage.setItem("egtv_favs", JSON.stringify([...favorites])); }catch(e){} };
+if(favsMigrated) saveFavs();
+
+/* ================= Toast ================= */
+let toastTimer = null;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 2600);
+}
+
+/* ================= Clock (Cairo) ================= */
+function tickClock(){
+  try{
+    const now = new Date();
+    $("clock").textContent = new Intl.DateTimeFormat("ar-EG-u-nu-latn",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now);
+    $("dateLine").textContent = new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now) + " • القاهرة 🇪🇬";
+  }catch(e){}
+}
+tickClock(); setInterval(tickClock, 1000);
+
+/* ================= Guide rendering ================= */
+function logoHTML(ch, cls){
+  const fb = `<span class="logo-fallback">${initials(ch.name)}</span>`;
+  if(!ch.logo) return fb;
+  return fb + `<img class="${cls||""}" src="${ch.logo}" alt="شعار ${ch.en}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`;
+}
+
+function renderPills(){
+  const wrap = $("catPills");
+  const cats = ["all","fav", ...CAT_ORDER.filter(c=>CHANNELS.some(ch=>ch.cat===c))];
+  wrap.innerHTML = cats.map(c=>{
+    const label = c==="all" ? "الكل" : c==="fav" ? `★ المفضلة (${favorites.size})` : CAT_LABEL[c];
+    return `<button class="cat-pill ${activeFilter===c?"active":""}" data-cat="${c}">${label}</button>`;
+  }).join("");
+  wrap.querySelectorAll(".cat-pill").forEach(b=>b.addEventListener("click",()=>{
+    activeFilter = b.dataset.cat; renderPills(); renderGrid();
+  }));
+}
+
+function matches(ch, idx){
+  if(activeFilter==="fav" && !favorites.has(ch.en)) return false;
+  if(activeFilter!=="all" && activeFilter!=="fav" && ch.cat!==activeFilter) return false;
+  if(searchQuery){
+    const q = searchQuery.trim().toLowerCase();
+    const hay = `${ch.name} ${ch.en} ${pad3(idx+1)} ${CAT_LABEL[ch.cat]||""}`.toLowerCase();
+    if(!hay.includes(q) && !hay.includes(q.replace(/\s/g,""))) return false;
+  }
+  return true;
+}
+
+function renderGrid(){
+  const grid = $("channelGrid");
+  const items = CHANNELS.map((ch,i)=>[ch,i]).filter(([ch,i])=>matches(ch,i));
+  $("emptyState").classList.toggle("hidden", items.length>0);
+  $("countPill").textContent = `${items.length} قناة • من إجمالي ${CHANNELS.length} قناة مصرية`;
+  grid.innerHTML = items.map(([ch,i])=>{
+    return `<button class="card ${i===current?"active":""}" data-idx="${i}">
+      <div class="top">
+        <span class="ch-no">CH ${pad3(i+1)}</span>
+        <span class="star ${favorites.has(ch.en)?"on":""}" data-fav="${i}" title="مفضلة">${favorites.has(ch.en)?"★":"☆"}</span>
+      </div>
+      <div class="logo-box">${logoHTML(ch)}</div>
+      <p class="nm">${ch.name}</p>
+      <p class="en">${ch.en}</p>
+      <div class="meta">
+        <span class="pill">${CAT_LABEL[ch.cat]||""}</span>
+        <span class="pill ${ch.type==="soon"?"red":"gold"}">${ch.type==="soon"?"قريباً 2027":ch.type==="sat"?"📡 فضائية فقط":ch.q}</span>
+      </div>
+      <span class="now-playing-tag"><span class="live-dot"></span> يُعرض الآن</span>
+    </button>`;
+  }).join("");
+
+  grid.querySelectorAll(".card").forEach(card=>{
+    card.addEventListener("click", e=>{
+      const favEl = e.target.closest("[data-fav]");
+      const idx = +card.dataset.idx;
+      if(favEl){ toggleFav(idx); return; }
+      selectChannel(idx, true);
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+  });
+}
+
+function toggleFav(idx){
+  const key = CHANNELS[idx].en;
+  if(favorites.has(key)){ favorites.delete(key); toast(`اتشالت «${CHANNELS[idx].name}» من المفضلة`); }
+  else { favorites.add(key); toast(`⭐ اتضافت «${CHANNELS[idx].name}» للمفضلة`); }
+  saveFavs(); renderPills(); renderGrid(); updateFavNowBtn();
+}
+
+function setFilter(cat){
+  activeFilter = cat; renderPills(); renderGrid();
+  $("guide").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+/* ================= Player ================= */
+function proxyUrl(ch){
+  let u = "/proxy?url=" + encodeURIComponent(ch.url);
+  if(ch.referer) u += "&referer=" + encodeURIComponent(ch.referer);
+  return u;
+}
+
+function setSpinner(show, sub){
+  $("spinner").classList.toggle("hidden", !show);
+  if(sub) $("spinnerSub").textContent = sub;
+}
+function showError(title, msg){
+  setSpinner(false);
+  if(title) $("errorTitle").textContent = title;
+  if(msg) $("errorMsg").textContent = msg;
+  $("errorOverlay").classList.remove("hidden");
+}
+function hideError(){ $("errorOverlay").classList.add("hidden"); }
+function hideSoundPrompt(){ $("soundPrompt").classList.add("hidden"); }
+
+function destroyHls(){
+  if(hls){ try{ hls.destroy(); }catch(e){} hls = null; }
+}
+
+function resetQualityMenu(){
+  const sel = $("qualitySelect");
+  sel.innerHTML = `<option value="-1">جودة تلقائية</option>`;
+  sel.classList.add("hidden");
+}
+
+async function tryPlay(token){
+  if(!power || token!==playToken) return;
+  try{
+    await video.play();
+    if(token===playToken) hideSoundPrompt();
+  }catch(err){
+    // Autoplay with sound blocked -> play muted and invite user to unmute
+    if(token!==playToken) return;
+    video.muted = true; syncMuteUI(); syncVolumeUI();
+    try{ await video.play(); if(token===playToken && power) $("soundPrompt").classList.remove("hidden"); }
+    catch(e2){ /* error overlay / stall timer will surface */ }
+  }
+}
+
+function selectChannel(idx, autoplay){
+  if(idx<0 || idx>=CHANNELS.length) return;
+  if(!power){ setPower(true); }
+  if(current>=0 && current!==idx) previous = current;
+  current = idx;
+  const ch = CHANNELS[idx];
+  const token = ++playToken;
+
+  try{ localStorage.setItem("egtv_last_key", ch.en); }catch(e){}
+  try{ history.replaceState(null,"","#ch="+(idx+1)); }catch(e){}
+  document.title = `${ch.name} • مباشر | تلفزيون مصر`;
+
+  hideError(); hideSoundPrompt(); $("infoOverlay").classList.add("hidden");
+  resetQualityMenu();
+  clearTimeout(stallTimer);
+
+  // ---- Satellite-only / coming-soon info channels ----
+  if(ch.type==="sat" || ch.type==="soon"){
+    destroyHls();
+    video.pause(); video.removeAttribute("src"); try{ video.load(); }catch(e){}
+    tvScreen.classList.remove("hidden-video");
+    setSpinner(false);
+    $("infoIcon").textContent = ch.type==="soon" ? "🎭" : "📡";
+    $("infoTitle").textContent = ch.type==="soon" ? `${ch.name} — قريباً` : ch.name;
+    $("infoMsg").textContent = ch.note || "";
+    $("infoOverlay").classList.remove("hidden");
+    $("qualitySelect").classList.add("hidden");
+    $("hintLine").textContent = ch.type==="soon"
+      ? "🎭 القناة دي بتنطلق رسمياً في يناير 2027 — ضفناها في الدليل من دلوقتي، وأول ما تنطلق هنشغّل بثها هنا."
+      : "📡 دي قناة فضائية على نايل سات من غير بث أونلاين رسمي حالياً — التفاصيل على الشاشة. اقلب بـ CH+ / CH− لأي قناة شغالة.";
+    updateNowBar(ch, idx); showBanner(ch, idx); renderGridActiveOnly(); updatePlayBtn();
+    return;
+  }
+
+  // ---- HLS ----
+  $("hintLine").textContent = "💡 اقلب بين القنوات بالأسهم ↑ ↓ أو اسحب على الشاشة لفوق وتحت • دوس F لملء الشاشة • اكتب رقم القناة زي الريموت بالظبط";
+  tvScreen.classList.remove("hidden-video");
+  destroyHls();
+  setSpinner(true, `بنتصل بـ «${ch.name}»…`);
+
+  const src = proxyUrl(ch);
+  let networkRetries = 0;
+
+  if(window.Hls && Hls.isSupported()){
+    hls = new Hls({
+      enableWorker: true,
+      lowLatencyMode: false,
+      backBufferLength: 30,
+      maxBufferLength: 30,
+      liveSyncDurationCount: 3,
+    });
+    hls.loadSource(src);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, (evt, data)=>{
+      if(token!==playToken) return;
+      buildQualityMenu(data.levels);
+      if(autoplay!==false) tryPlay(token);
+    });
+    hls.on(Hls.Events.LEVEL_SWITCHED, (evt, data)=>{
+      if(token!==playToken) return;
+      const lvl = data.level || (hls.levels && hls.levels[hls.currentLevel]);
+      if(lvl && lvl.height) $("nowQualityPill").textContent = `${lvl.height}p`;
+    });
+    hls.on(Hls.Events.ERROR, (evt, data)=>{
+      if(token!==playToken || !data.fatal) return;
+      if(data.type===Hls.ErrorTypes.NETWORK_ERROR && networkRetries<2){
+        networkRetries++;
+        setSpinner(true, "بنعيد الاتصال بالسيرفر…");
+        try{ hls.startLoad(); }catch(e){}
+      } else if(data.type===Hls.ErrorTypes.MEDIA_ERROR){
+        try{ hls.recoverMediaError(); }catch(e){ showError(); }
+      } else {
+        showError();
+      }
+    });
+  } else if(video.canPlayType("application/vnd.apple.mpegurl")){
+    video.src = src;
+    if(autoplay!==false) tryPlay(token);
+    video.addEventListener("error", ()=>{ if(token===playToken) showError(); }, {once:true});
+  } else {
+    showError("المتصفح مش بيدعم البث", "متصفحك الحالي لا يدعم تشغيل البث المباشر (HLS). جرّب Chrome أو Edge أو Safari حديث.");
+  }
+
+  // Stall watchdog: if nothing plays in 14s, surface the error panel
+  stallTimer = setTimeout(()=>{
+    if(token===playToken && power && video.readyState<3 && !video.paused===false) {}
+    if(token===playToken && power && (video.readyState<2 || video.paused)){
+      if(CHANNELS[current] && video.ended!==true && !video.currentTime){
+        showError();
+      }
+    }
+  }, 14000);
+
+  updateNowBar(ch, idx); showBanner(ch, idx); renderGridActiveOnly();
+  updatePlayBtn();
+}
+
+function renderGridActiveOnly(){
+  document.querySelectorAll(".card").forEach(c=>{
+    c.classList.toggle("active", +c.dataset.idx===current);
+  });
+}
+
+function buildQualityMenu(levels){
+  const sel = $("qualitySelect");
+  if(!levels || levels.length<2){ sel.classList.add("hidden"); return; }
+  sel.innerHTML = `<option value="-1">جودة تلقائية</option>` + levels.map((l,i)=>{
+    const label = l.height ? `${l.height}p` : `${Math.round((l.bitrate||0)/1000)}k`;
+    return `<option value="${i}">${label}</option>`;
+  }).join("");
+  sel.classList.remove("hidden");
+}
+$("qualitySelect").addEventListener("change", e=>{
+  if(hls){ hls.currentLevel = +e.target.value; toast(e.target.value==="-1" ? "الجودة: تلقائية" : "تمام، غيّرنا الجودة"); }
+});
+
+function updateNowBar(ch, idx){
+  $("nowName").textContent = ch.name;
+  $("nowSub").textContent = `${pad3(idx+1)} • ${ch.en} • ${CAT_LABEL[ch.cat]||""}`;
+  $("liveBugText").textContent = `${pad3(idx+1)} ${ch.name} • مباشر`;
+  const cl = $("cornerLogo");
+  if(ch.logo){ cl.src = ch.logo; cl.classList.remove("hidden"); cl.onerror=()=>cl.classList.add("hidden"); }
+  else cl.classList.add("hidden");
+
+  if(ch.logo){
+    const nl = $("nowLogo"); nl.src = ch.logo; nl.classList.remove("hidden");
+    nl.onerror = ()=>{ nl.classList.add("hidden"); $("nowFallback").textContent = initials(ch.name); $("nowFallback").classList.remove("hidden"); };
+    $("nowFallback").classList.add("hidden");
+  } else {
+    $("nowLogo").classList.add("hidden");
+    $("nowFallback").textContent = initials(ch.name);
+    $("nowFallback").classList.remove("hidden");
+  }
+  $("nowQualityPill").textContent = ch.type==="soon" ? "قريباً يناير 2027" : ch.type==="sat" ? "فضائية فقط" : ch.q;
+  $("nowQualityPill").classList.toggle("hidden", false);
+  $("ambient").style.setProperty("--glow", CAT_GLOW[ch.cat] || "#e8232a");
+  document.documentElement.style.setProperty("--glow", CAT_GLOW[ch.cat] || "#e8232a");
+  updateFavNowBtn();
+}
+
+function showBanner(ch, idx){
+  $("bannerNum").textContent = pad3(idx+1);
+  $("bannerName").textContent = ch.name;
+  $("bannerSub").textContent = `${ch.en} • ${ch.type==="soon" ? "قريباً يناير 2027" : ch.type==="sat" ? "قناة فضائية" : ch.q}`;
+  $("bannerCat").textContent = CAT_LABEL[ch.cat] || "";
+  const b = $("channelBanner");
+  b.classList.remove("gone");
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(()=>b.classList.add("gone"), 4500);
+}
+
+function updateFavNowBtn(){
+  const btn = $("favNowBtn");
+  const on = current>=0 && favorites.has(CHANNELS[current].en);
+  btn.classList.toggle("on", on);
+  btn.textContent = on ? "★ في المفضلة" : "☆ مفضلة";
+}
+$("favNowBtn").addEventListener("click", ()=>{ if(current>=0) toggleFav(current); });
+
+/* ================= Video events ================= */
+video.addEventListener("playing", ()=>{
+  setSpinner(false); hideError(); clearTimeout(stallTimer);
+  if(video.videoWidth && video.videoHeight){
+    $("nowQualityPill").textContent = `${video.videoHeight}p`;
+  }
+  updatePlayBtn();
+});
+video.addEventListener("waiting", ()=>{ if(power) setSpinner(true, "البث بيحمّل… ثواني"); });
+video.addEventListener("canplay", ()=>{ setSpinner(false); });
+video.addEventListener("pause", updatePlayBtn);
+video.addEventListener("play", updatePlayBtn);
+video.addEventListener("error", ()=>{
+  // HLS.js manages its own source; only surface native-source errors
+  if(!hls && power && current>=0 && video.getAttribute("src")){
+    showError();
+  }
+});
+
+/* ================= Controls ================= */
+function updatePlayBtn(){
+  const isInfo = current>=0 && (CHANNELS[current].type==="sat" || CHANNELS[current].type==="soon");
+  $("playBtn").textContent = (!isInfo && !video.paused && !video.ended) ? "⏸" : "▶";
+}
+function togglePlay(){
+  if(!power){ setPower(true); return; }
+  if(current>=0 && (CHANNELS[current].type==="sat" || CHANNELS[current].type==="soon")){ toast(CHANNELS[current].type==="soon" ? "🎭 القناة دي بتنطلق يناير 2027" : "📡 القناة دي فضائية فقط — مفيش بث أونلاين ليها حالياً"); return; }
+  if(video.paused){ video.play().catch(()=>{}); }
+  else video.pause();
+  updatePlayBtn();
+}
+$("playBtn").addEventListener("click", togglePlay);
+video.addEventListener("click", togglePlay);
+$("soundPrompt").addEventListener("click", ()=>{
+  video.muted = false; syncMuteUI(); syncVolumeUI(); hideSoundPrompt();
+  toast("🔊 الصوت شغال — مشاهدة ممتعة!");
+});
+
+function syncVolumeUI(){
+  const v = video.volume;
+  $("volSlider").value = video.muted ? 0 : v;
+  $("volLabel").textContent = video.muted ? "مكتوم" : Math.round(v*100) + "%";
+}
+function syncMuteUI(){
+  $("muteBtn").textContent = video.muted || video.volume===0 ? "🔇" : "🔊";
+  $("muteBtn2").textContent = video.muted ? "🔊 صوت" : "🔇 كتم";
+}
+function setVolume(v){
+  v = Math.max(0, Math.min(1, v));
+  video.volume = v;
+  if(v>0) video.muted = false;
+  try{ localStorage.setItem("egtv_vol", String(v)); }catch(e){}
+  syncVolumeUI(); syncMuteUI();
+}
+video.volume = 0.8;
+try{ const sv = parseFloat(localStorage.getItem("egtv_vol")); if(!isNaN(sv)) video.volume = sv; }catch(e){}
+$("volSlider").value = video.volume;
+$("volSlider").addEventListener("input", e=>setVolume(+e.target.value));
+function toggleMute(){
+  video.muted = !video.muted;
+  if(!video.muted && video.volume===0) video.volume = 0.5;
+  syncVolumeUI(); syncMuteUI(); hideSoundPrompt();
+  toast(video.muted ? "🔇 الصوت مكتوم" : "🔊 الصوت شغال");
+}
+$("muteBtn").addEventListener("click", toggleMute);
+$("muteBtn2").addEventListener("click", toggleMute);
+$("volUpBtn").addEventListener("click", ()=>setVolume(video.volume+0.1));
+$("volDownBtn").addEventListener("click", ()=>setVolume(video.volume-0.1));
+
+function nextChannel(step){
+  if(current<0){ selectChannel(0,true); return; }
+  selectChannel((current + step + CHANNELS.length) % CHANNELS.length, true);
+}
+$("nextChBtn").addEventListener("click", ()=>nextChannel(1));
+$("prevChBtn").addEventListener("click", ()=>nextChannel(-1));
+$("chUpBtn").addEventListener("click", ()=>nextChannel(1));
+$("chDownBtn").addEventListener("click", ()=>nextChannel(-1));
+$("chUpBtn2").addEventListener("click", ()=>nextChannel(1));
+$("chDownBtn2").addEventListener("click", ()=>nextChannel(-1));
+$("dUp").addEventListener("click", ()=>nextChannel(1));
+$("dDown").addEventListener("click", ()=>nextChannel(-1));
+$("dRight").addEventListener("click", ()=>setVolume(video.volume+0.1));
+$("dLeft").addEventListener("click", ()=>setVolume(video.volume-0.1));
+$("dOk").addEventListener("click", togglePlay);
+$("backBtn").addEventListener("click", ()=>{
+  if(previous>=0 && previous!==current){ const p=previous; selectChannel(p,true); toast(`رجوع لـ «${CHANNELS[p].name}»`); }
+  else toast("مفيش قناة قبلها ترجع لها");
+});
+$("favBtnRemote").addEventListener("click", ()=>{ if(current>=0) toggleFav(current); });
+$("menuBtn").addEventListener("click", ()=>{
+  $("guide").scrollIntoView({behavior:"smooth"});
+  setTimeout(()=>$("searchInput").focus({preventScroll:true}), 450);
+});
+$("retryBtn").addEventListener("click", ()=>{ if(current>=0) selectChannel(current,true); });
+$("errNextBtn").addEventListener("click", ()=>nextChannel(1));
+$("infoNextBtn").addEventListener("click", ()=>nextChannel(1));
+
+document.querySelectorAll(".r-color").forEach(b=>b.addEventListener("click", ()=>setFilter(b.dataset.cat)));
+
+/* fullscreen + PiP */
+function toggleFullscreen(){
+  const el = $("tvFrame");
+  if(document.fullscreenElement){ document.exitFullscreen().catch(()=>{}); }
+  else if(el.requestFullscreen){ el.requestFullscreen().catch(()=>{}); }
+  else if(video.webkitEnterFullscreen){ video.webkitEnterFullscreen(); }
+}
+$("fsBtn").addEventListener("click", toggleFullscreen);
+$("fsBtn2").addEventListener("click", toggleFullscreen);
+function togglePip(){
+  if(document.pictureInPictureElement){ document.exitPictureInPicture().catch(()=>{}); }
+  else if(document.pictureInPictureEnabled){ video.requestPictureInPicture().catch(()=>toast("المتصفح رفض الصورة المصغّرة دلوقتي")); }
+  else toast("المتصفح ده مش بيدعم الصورة المصغّرة");
+}
+$("pipBtn").addEventListener("click", togglePip);
+$("pipBtn2").addEventListener("click", togglePip);
+
+/* swipe on screen for channel surfing */
+let touchY = null;
+tvScreen.addEventListener("touchstart", e=>{ touchY = e.touches[0].clientY; }, {passive:true});
+tvScreen.addEventListener("touchend", e=>{
+  if(touchY===null) return;
+  const dy = e.changedTouches[0].clientY - touchY;
+  touchY = null;
+  if(Math.abs(dy) < 55) return;
+  nextChannel(dy < 0 ? 1 : -1);  // swipe up = next
+}, {passive:true});
+
+/* ================= Power ================= */
+function setPower(on){
+  power = on;
+  $("powerLed").classList.toggle("off", !on);
+  $("standLed").classList.toggle("off", !on);
+  $("offOverlay").classList.toggle("hidden", on);
+  if(!on){
+    playToken++;
+    destroyHls(); video.pause();
+    video.removeAttribute("src"); try{ video.load(); }catch(e){}
+    video.currentTime = 0;
+    setSpinner(false); hideError(); hideSoundPrompt(); $("infoOverlay").classList.add("hidden");
+    document.title = "تلفزيون مصر | بث مباشر للقنوات المصرية";
+  } else {
+    if(current>=0) selectChannel(current, true);
+    else selectChannel(0, true);
+  }
+}
+$("powerBtn").addEventListener("click", ()=>setPower(!power));
+
+/* ================= Number entry (remote digits) ================= */
+let digitBuffer = "";
+let digitTimer = null;
+function typeDigit(d){
+  if(!power){ setPower(true); }
+  digitBuffer += String(d);
+  if(digitBuffer.length>3) digitBuffer = String(d);
+  const el = $("numEntry");
+  el.textContent = pad3(parseInt(digitBuffer,10) || 0);
+  el.classList.remove("hidden");
+  clearTimeout(digitTimer);
+  digitTimer = setTimeout(()=>{
+    const n = parseInt(digitBuffer,10);
+    digitBuffer = "";
+    el.classList.add("hidden");
+    if(n>=1 && n<=CHANNELS.length) selectChannel(n-1, true);
+    else if(n>0){ toast(`القناة رقم ${n} مش موجودة — عندنا ${CHANNELS.length} قناة`); }
+  }, 1100);
+}
+$("numpad").querySelectorAll("[data-num]").forEach(b=>b.addEventListener("click", ()=>typeDigit(b.dataset.num)));
+
+/* ================= Search ================= */
+$("searchInput").addEventListener("input", e=>{
+  searchQuery = e.target.value;
+  renderGrid();
+});
+
+/* ================= Keyboard ================= */
+document.addEventListener("keydown", e=>{
+  const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||"");
+  if(typing){
+    if(e.key==="Escape"){ document.activeElement.blur(); }
+    if(e.key==="Enter" && document.activeElement===$("searchInput")){
+      const first = document.querySelector(".card");
+      if(first) selectChannel(+first.dataset.idx, true);
+    }
+    return;
+  }
+  if(e.key==="ArrowUp"){ e.preventDefault(); nextChannel(1); }
+  else if(e.key==="ArrowDown"){ e.preventDefault(); nextChannel(-1); }
+  else if(e.key==="ArrowRight"){ setVolume(video.volume+0.1); }
+  else if(e.key==="ArrowLeft"){ setVolume(video.volume-0.1); }
+  else if(e.key===" " || e.key==="Enter"){ if(e.key===" "){ e.preventDefault(); togglePlay(); } }
+  else if(e.key.toLowerCase()==="m"){ toggleMute(); }
+  else if(e.key.toLowerCase()==="f"){ toggleFullscreen(); }
+  else if(/^[0-9]$/.test(e.key)){ typeDigit(e.key); }
+  else if(e.key==="Escape" && document.fullscreenElement){ document.exitFullscreen().catch(()=>{}); }
+});
+
+/* hide sound prompt when user unmutes via controls */
+video.addEventListener("volumechange", ()=>{ syncVolumeUI(); syncMuteUI(); if(!video.muted) hideSoundPrompt(); });
+
+/* ================= Init ================= */
+renderPills();
+renderGrid();
+syncVolumeUI(); syncMuteUI();
+
+let startIdx = 0;
+try{
+  const m = location.hash.match(/#ch=(\d+)/);
+  const lastKey = localStorage.getItem("egtv_last_key");
+  const last = parseInt(localStorage.getItem("egtv_last")||"",10);
+  if(m && +m[1]>=1 && +m[1]<=CHANNELS.length) startIdx = +m[1]-1;
+  else if(lastKey && CHANNELS.some(c=>c.en===lastKey)) startIdx = CHANNELS.findIndex(c=>c.en===lastKey);
+  else if(!isNaN(last) && OLD_ORDER[last] && CHANNELS.some(c=>c.en===OLD_ORDER[last])) startIdx = CHANNELS.findIndex(c=>c.en===OLD_ORDER[last]);
+}catch(e){}
+selectChannel(startIdx, true);
+</script>
+</body>
+</html>
